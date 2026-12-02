@@ -1,148 +1,146 @@
-# MovieTrack – Project Planning
+# Movie Tracker
 
-## Project Overview
+A friendly movie collection website built with HTML, CSS, and JavaScript. It lets a user add movies, search and filter the collection, mark movies as watched, save favorites, view movie details, and remove movies.
 
-MovieTrack is a movie-tracking website that helps users explore movies, search for titles, keep a personal watchlist, and save their favorite movies. The project will be built with HTML, CSS, and JavaScript.
+## 1. How to run the project
 
-For the first version, movie information and posters will be added manually as sample data. An external movie API will **not** be connected yet. API integration can be added later after learning it with the instructor.
+1. Download or clone this project.
+2. Keep the folders in the same structure shown below.
+3. Open `index.html` in a browser, or open the folder in VS Code and use Live Server.
+4. No API key, server, or database is required for this version.
 
-## 1. List the Nouns (Data)
+## 2. Project folder structure
 
-1. Movie
-2. Movie title
-3. Movie poster
-4. Release date
-5. Rating
-6. Overview or description
-7. Genre
-8. Movie ID
-9. Search input
-10. My List
-11. Favorites
-12. Watched status
-13. Dashboard
-14. Explore page
-15. About page
-16. User's theme preference (light or dark)
+```text
+movie_tracker/
+│
+├── index.html              # Page structure and forms/dialogs
+├── README.md               # Project plan and documentation
+├── css/
+│   └── style.css           # Layout, colors, responsive design, themes
+└── js/
+    └── script.js           # Movie data and interactive functionality
+```
 
-## 2. Identify Their Data Types
+## 3. Project plan
 
-| Property | Data Type | Example |
+### Main actions (verbs)
+
+| Verb / action | What it does | Main function or element |
 |---|---|---|
-| id | Number | 1 |
-| title | String | "Inception" |
-| poster | String | "images/inception.jpg" |
-| releaseDate | String | "2010-07-16" |
-| rating | Number | 8.8 |
-| overview | String | "A skilled thief enters people's dreams." |
-| genre | Array | ["Action", "Sci-Fi"] |
-| isFavorite | Boolean | true |
-| isInMyList | Boolean | false |
-| isWatched | Boolean | false |
-| searchQuery | String | "Inception" |
-| theme | String | "dark" |
+| Display | Shows movie cards on the page | `displayCards()` |
+| Count | Counts total, watched, and favorite movies | `displayStats()` |
+| Add | Creates a movie and saves it in the array | `addNewMovie()` |
+| Submit | Reads and validates the Add Movie form | `addMovieForm` submit event |
+| Search | Finds movies by title | `searchMovies()` |
+| Filter | Selects all, watched, to-watch, or favorite movies | `filterMovies()` |
+| Toggle | Changes a movie's watched status | `toggleWatch()` |
+| Favorite | Adds or removes a movie from favorites | `toggleFavorite()` |
+| Remove | Deletes a movie from the array | `removeMovie()` |
+| Navigate | Changes the visible page | `showView()` |
+| Update | Refreshes all movie grids and statistics | `updateMoviePages()` |
+| Show details | Opens the selected movie's information | `showMovieDetails()` |
+| Show message | Opens a message dialog | `showMessage()` |
+| Change theme | Switches between light and dark themes | Theme button click event |
 
-## 3. List the Verbs (Actions)
+### Data types and variables
 
-1. Display movies on the Dashboard.
-2. Explore and browse available movies.
-3. Search for a movie by its title.
-4. Display the movie poster and information.
-5. Open a movie's details.
-6. Add a movie to My List.
-7. Remove a movie from My List.
-8. Add a movie to Favorites.
-9. Remove a movie from Favorites.
-10. Mark a movie as watched.
-11. Filter or sort the movie list.
-12. Navigate between Dashboard, My List, Favorites, Explore, and About.
-13. Switch between light mode and dark mode.
-14. Save the user's lists and preferences in LocalStorage.
-
-## 4. Identify Inputs and Outputs
-
-| Function | Input | Output |
+| Variable / property | Data type | Purpose |
 |---|---|---|
-| displayMovies() | Movie data | Movies displayed on the page |
-| searchMovies() | Search text and movie data | Movies matching the title |
-| showMovieDetails() | Movie ID | Selected movie's details |
-| addToMyList() | Movie ID | Movie added to My List |
-| removeFromMyList() | Movie ID | Movie removed from My List |
-| addToFavorites() | Movie ID | Movie added to Favorites |
-| removeFromFavorites() | Movie ID | Movie removed from Favorites |
-| markAsWatched() | Movie ID | Movie marked as watched |
-| filterMovies() | Genre or filter option | Filtered movies |
-| sortMovies() | Movie data and sort option | Sorted movies |
-| changeTheme() | Theme name | Page displayed in the selected theme |
-| saveData() | User's lists and preferences | Data saved in LocalStorage |
-| loadData() | LocalStorage data | Previously saved data loaded |
+| `movies` | Array of objects | Stores the movie collection |
+| `nextId` | Number | Gives each new movie a different ID |
+| `currentFilter` | String | Stores the selected Explore filter |
+| `searchTitle` | String | Stores the title text used for searching |
+| `movieToRemove` | Number or `null` | Stores the ID of the movie awaiting confirmation |
+| `id` | Number | Unique movie identifier |
+| `title` | String | Movie title |
+| `genre` | String | Movie genre |
+| `year` | Number | Release year |
+| `rating` | Number | User rating from 1 to 10 |
+| `picture` | String | Poster image URL |
+| `plot` | String | Short movie description |
+| `isWatched` | Boolean | `true` if watched, otherwise `false` |
+| `isFavorite` | Boolean | `true` if saved as a favorite, otherwise `false` |
+| `watched`, `fav`, `total` | Number | Values used for dashboard statistics |
+| `filteredMovies`, `moviesWeFound` | Array | Temporary arrays of matching movie objects |
+| `movieCards`, `movieCard` | String | HTML strings created for movie cards |
 
-## 5. Add Conditions for Invalid Inputs
+### Movie object structure
 
-1. The search input should not be empty when the user submits a search.
-2. If no movie matches the search text, display a message such as "No movies found."
-3. A movie must have a valid ID and title.
-4. A movie should not be added to My List more than once.
-5. A movie should not be added to Favorites more than once.
-6. Removing a movie should only affect the selected movie.
-7. The rating must be a valid number within the chosen rating scale (for example, 0 to 10).
-8. If a poster image cannot be loaded, display a default placeholder image.
-9. If LocalStorage has no saved data, load the default sample movie data.
-10. The theme value must be either "light" or "dark".
+Every movie is stored as an object inside the `movies` array:
 
-## Movie Data
+```javascript
+{
+  id: 1,
+  title: "Inception",
+  genre: "Sci-Fi",
+  year: 2010,
+  rating: 9,
+  picture: "poster-image-url",
+  plot: "A short description of the movie.",
+  isWatched: false,
+  isFavorite: true
+}
+```
 
-| Property | Type | Example |
+## 4. JavaScript functions
+
+| Function | Parameters | Explanation |
 |---|---|---|
-| id | Number | 1 |
-| title | String | "Interstellar" |
-| poster | String | "images/interstellar.jpg" |
-| releaseDate | String | "2014-11-07" |
-| rating | Number | 8.7 |
-| overview | String | "A team travels through space to find a new home for humanity." |
-| genre | Array | ["Adventure", "Drama", "Sci-Fi"] |
+| `displayCards(movieList, placeId)` | An array of movies and a grid element ID | Loops through the array, creates a movie card for each movie, and inserts the cards into the selected grid. |
+| `displayStats(movies)` | Movie array | Counts watched movies, favorites, and total movies, then updates the dashboard numbers. |
+| `showMessage(messageText)` | Message string | Places the message in the message dialog and opens it. |
+| `showView(viewId)` | Page section ID | Hides the other page sections, shows the selected section, and updates the active navigation link. |
+| `addNewMovie(title, genre, year, rating, picture, plot, isWatched, isFavorite)` | Movie information | Creates a new movie object, gives it a new ID, and pushes it into the `movies` array. |
+| `showMovieDetails(targetId)` | Movie ID | Finds a movie and displays its poster, title, genre, year, rating, and plot in a dialog. |
+| `toggleWatch(targetId)` | Movie ID | Changes `isWatched` from `true` to `false` or from `false` to `true`. |
+| `toggleFavorite(targetId)` | Movie ID | Changes the movie's favorite status. |
+| `removeMovie(targetId)` | Movie ID | Finds the movie, removes it from the array with `splice()`, and refreshes the page. |
+| `searchMovies(movies, searchTitle)` | Movie array and search text | Checks movie titles and returns the movies whose titles contain the search text. |
+| `filterMovies(movies, filterType)` | Movie array and filter name | Returns movies matching `all`, `to-watch`, `watched`, or `favorites`. |
+| `updateMoviePages()` | No parameters | Updates the dashboard, My List, Favorites, Explore grids, and statistics. |
 
-Example sample movies for the first version:
+## 5. Frontend structure
 
-- Inception
-- Interstellar
-- The Dark Knight
-- Avengers: Endgame
+The frontend is the part of the application that runs in the user's browser.
 
-## Main Website Sections
+- **HTML (`index.html`):** creates the sidebar navigation, dashboard, movie grids, Add Movie form, Explore search, and dialog elements.
+- **CSS (`css/style.css`):** controls the page layout, movie cards, colors, buttons, dialogs, responsive layout, and light/dark themes.
+- **JavaScript (`js/script.js`):** handles movie data, form submission, search, filters, click events, navigation, dialogs, and updates to the HTML page.
 
-| Section | Purpose |
+## 6. Backend and data storage
+
+This version does **not** have a backend. It has no server, database, login system, or API connection. JavaScript stores the movie objects in the `movies` array while the page is running. If the browser page is refreshed, movies added during that session return to the original starter data. A future version could use `localStorage` or a real backend and database to save data permanently.
+
+## 7. Forms, dialogs, and events
+
+- The **Add Movie form** collects the title, genre, year, rating, watch status, poster URL, optional plot, and favorite checkbox.
+- Form validation messages appear below the form; browser `alert()` is not used.
+- The **movie details dialog** opens when a user clicks a movie card (not one of its buttons).
+- The **remove confirmation dialog** asks before a movie is deleted.
+- The **message dialog** displays successful action messages.
+- `addEventListener()` connects buttons, forms, navigation links, filters, and search fields to JavaScript functions.
+
+## 8. Important HTML IDs
+
+| ID | Purpose |
 |---|---|
-| Dashboard | Shows the main movie content and an overview |
-| My List | Shows movies saved to the user's watchlist |
-| Favorites | Shows movies marked as favorites |
-| Explore | Allows users to browse and search movies |
-| About | Provides information about the MovieTrack project |
+| `dashboard` | Dashboard page |
+| `my-list` | My List page |
+| `favorites` | Favorites page |
+| `add-movie` | Add Movie page |
+| `explore` | Explore page |
+| `list-grid` | Dashboard movie cards |
+| `my-list-grid` | My List movie cards |
+| `favorites-grid` | Favorite movie cards |
+| `explore-grid` | Filtered and searched movie cards |
+| `add-movie-form` | Add Movie form |
+| `details-dialog` | Movie details dialog |
+| `remove-dialog` | Remove confirmation dialog |
+| `message-dialog` | General message dialog |
 
-## Application Actions
+## 9. Current limitations and future improvements
 
-| Function | Parameters | Output |
-|---|---|---|
-| searchMovies() | searchQuery, movies | Matching movies |
-| addToMyList() | movieId | Updated My List |
-| addToFavorites() | movieId | Updated Favorites |
-| markAsWatched() | movieId | Updated watched status |
-| filterMovies() | movies, genre | Filtered movies |
-| sortMovies() | movies, sortBy | Sorted movies |
-| saveData() | key, data | Data saved in LocalStorage |
-| loadData() | key | Saved data returned |
-
-## Technologies
-
-- **HTML:** Creates the structure of the website.
-- **CSS:** Designs the layout, colors, and responsive appearance.
-- **JavaScript:** Handles searching, movie lists, favorites, filters, and other interactions.
-- **LocalStorage:** Saves the user's lists and preferences in the browser.
-
-## Important Project Note
-
-In the first version, movie posters and information will be stored as manually written sample data. No movie API will be connected at this stage. API integration can be studied and added later with the instructor.
-
-## Conclusion
-
-This plan identifies the main data, data types, actions, inputs, outputs, and validation conditions for MovieTrack. It provides a clear starting point before building the website with HTML, CSS, and JavaScript.
+- Movie data is starter data and manually entered data; there is no movie API yet.
+- New movies are not saved permanently after refreshing the page.
+- The next development step could be adding `localStorage`, then learning how to connect a movie API or backend.

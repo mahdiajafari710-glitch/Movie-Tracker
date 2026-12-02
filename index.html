@@ -3,33 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Discover movies and manage your personal movie collection with Movie Tracker.">
+  <meta name="description" content="A personal space to discover, organize, and track movies.">
   <title>Movie Tracker</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="css/style.css">
   <script src="js/script.js" defer></script>
 </head>
+
 <body>
   <div class="app-shell">
+
+    <!-- SIDEBAR -->
     <aside class="sidebar">
-      <a class="brand" href="#" data-page-link="dashboard" aria-label="Movie Tracker home">
+      <a class="brand" href="#dashboard">
         <span class="brand-icon">▶</span>
-        <span>movie<span class="brand-accent">tracker</span></span>
+        <span>movie<span class="brand-accent">track</span></span>
       </a>
 
-      <p class="nav-label">MENU</p>
+      <p class="nav-label">WORKSPACE</p>
       <nav class="main-nav" aria-label="Main navigation">
-        <button class="nav-link active" data-page-link="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
-        <button class="nav-link" data-page-link="my-list"><span class="nav-icon">▤</span>My List <span class="nav-count" id="listNavCount">0</span></button>
-        <button class="nav-link" data-page-link="favorites"><span class="nav-icon">♡</span>Favorites</button>
-        <button class="nav-link" data-page-link="explore"><span class="nav-icon">⌕</span>Explore</button>
+        <a class="nav-link active" href="#dashboard"><span class="nav-icon">⌂</span>Dashboard</a>
+        <a class="nav-link" href="#my-list"><span class="nav-icon">▤</span>My List</a>
+        <a class="nav-link" href="#favorites"><span class="nav-icon">♡</span>Favorites</a>
+        <a class="nav-link" href="#add-movie"><span class="nav-icon">＋</span>Add Movie</a>
+        <a class="nav-link" href="#explore"><span class="nav-icon">⌕</span>Explore</a>
       </nav>
 
-      <p class="nav-label about-label">MORE</p>
-      <nav class="main-nav">
-        <button class="nav-link" data-page-link="about"><span class="nav-icon">ⓘ</span>About the app</button>
+      <p class="nav-label">PERSONAL</p>
+      <nav class="main-nav" aria-label="Personal navigation">
+        <a class="nav-link" href="#notifications"><span class="nav-icon">♧</span>Notifications<span class="nav-count">2</span></a>
+        <a class="nav-link" href="#about"><span class="nav-icon">ⓘ</span>About</a>
       </nav>
 
       <div class="sidebar-bottom">
@@ -37,132 +44,247 @@
           <span class="note-spark">✦</span>
           <p>Your next favorite movie is just one search away.</p>
         </div>
-        <div class="profile">
-          <div class="avatar">M</div>
-          <div><strong>Movie fan</strong><small>Your collection</small></div>
-          <span class="profile-dots">•••</span>
+        <div class="profile-mini">
+          <span class="avatar">M</span>
+          <span><strong>Movie fan</strong><small>Personal account</small></span>
         </div>
       </div>
     </aside>
 
+    <!-- MAIN CONTENT -->
     <main class="main-content">
+
+      <!-- TOP BAR -->
       <header class="topbar">
-        <button class="mobile-brand" data-page-link="dashboard">▶ <strong>movie<span class="brand-accent">track</span></strong></button>
-        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="currentPageName">Dashboard</strong></div>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong>Movie Tracker</strong></div>
         <div class="topbar-actions">
-          <button class="icon-button" id="themeToggle" aria-label="Switch color theme" title="Switch theme">☾</button>
-          <div class="top-avatar">M</div>
+          <label class="quick-search">
+            <span>⌕</span>
+            <input id="quick-search-input" type="search" placeholder="Quick search..." aria-label="Quick search">
+          </label>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+          <a class="top-icon" href="#notifications" aria-label="Notifications">♧<i></i></a>
+          <span class="top-avatar" aria-label="Movie fan profile">M</span>
         </div>
       </header>
 
-      <!-- DASHBOARD PAGE -->
-      <section class="page active" id="dashboardPage" data-page="dashboard">
+      <!-- DASHBOARD -->
+      <section class="page-section" id="dashboard">
         <div class="welcome-row">
           <div>
             <p class="eyebrow">YOUR PERSONAL CINEMA</p>
             <h1>Good movies, <span class="gradient-text">good mood.</span></h1>
             <p class="subheading">Keep your watchlist close and discover something great.</p>
           </div>
-          <button class="primary-button" data-page-link="explore">＋ Discover movies</button>
+          <a class="primary-button" href="#explore">＋ Discover movies</a>
         </div>
 
         <div class="stats-grid">
-          <article class="stat-card stat-blue"><div class="stat-symbol">▣</div><div><span>Movies in my list</span><strong id="dashboardListCount">0</strong><small>Saved for later</small></div></article>
-          <article class="stat-card stat-purple"><div class="stat-symbol">♡</div><div><span>My favorites</span><strong id="dashboardFavCount">0</strong><small>All-time favorites</small></div></article>
-          <article class="stat-card stat-green"><div class="stat-symbol">✓</div><div><span>Watched movies</span><strong id="dashboardWatchedCount">0</strong><small>Marked as watched</small></div></article>
+          <article class="stat-card stat-blue">
+            <div class="stat-symbol">▣</div>
+            <div><span>Movies in my list</span><strong id="side-total">4</strong><small>Saved for later</small></div>
+          </article>
+          <article class="stat-card stat-purple">
+            <div class="stat-symbol">♡</div>
+            <div><span>My favorites</span><strong id="side-fav">1</strong><small>All-time favorites</small></div>
+          </article>
+          <article class="stat-card stat-green">
+            <div class="stat-symbol">✓</div>
+            <div><span>Watched movies</span><strong id="side-watched">1</strong><small>Marked as watched</small></div>
+          </article>
+          <article class="stat-card stat-orange">
+            <div class="stat-symbol">◷</div>
+            <div><span>Hours watched</span><strong>12</strong><small>Your movie time</small></div>
+          </article>
         </div>
 
         <section class="content-section">
           <div class="section-heading">
-            <div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>Popular right now</h2></div>
-            <button class="text-button" data-page-link="explore">Explore all <span>→</span></button>
+            <div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>My Movie Collection</h2><p class="section-description">Movies from your starter collection.</p></div>
+            <a class="text-button" href="#my-list">View my list <span>→</span></a>
           </div>
-          <div class="movie-grid" id="dashboardMovies"></div>
+
+          <!-- Teacher's displayCards(movies) function inserts cards here -->
+          <div class="movie-grid" id="list-grid"></div>
         </section>
 
-        <section class="content-section lower-section">
+        <section class="content-section">
           <div class="section-heading">
-            <div><p class="eyebrow">YOUR COLLECTION</p><h2>Recently added</h2></div>
-            <button class="text-button" data-page-link="my-list">View my list <span>→</span></button>
+            <div><p class="eyebrow">YOUR ACTIVITY</p><h2>Recently added</h2></div>
+            <span class="soft-label">Recent activity</span>
           </div>
-          <div class="empty-state compact-empty" id="dashboardRecentEmpty">
-            <div class="empty-icon">▤</div><h3>Your list is ready</h3><p>Search for a movie and add it to your list to see it here.</p>
-            <button class="outline-button" data-page-link="explore">Find a movie</button>
+          <div class="activity-list">
+            <article class="activity-item"><span class="activity-icon blue">＋</span><div><strong>Movie collection created</strong><p>Your personal movie space is ready.</p></div><time>Today</time></article>
+            <article class="activity-item"><span class="activity-icon purple">♡</span><div><strong>Favorites are waiting</strong><p>Add movies you love to your favorites.</p></div><time>Today</time></article>
           </div>
-          <div class="movie-grid" id="dashboardRecent"></div>
         </section>
       </section>
 
-      <!-- MY LIST PAGE -->
-      <section class="page" id="my-listPage" data-page="my-list">
-        <div class="page-intro"><p class="eyebrow">YOUR PERSONAL COLLECTION</p><h1>My <span class="gradient-text">List</span></h1><p class="subheading">All the movies you plan to watch or have already seen.</p></div>
-        <div class="toolbar">
-          <div class="filter-tabs" id="listFilters">
-            <button class="filter-tab active" data-filter="all">All movies</button>
-            <button class="filter-tab" data-filter="planned">To watch</button>
-            <button class="filter-tab" data-filter="watched">Watched</button>
-          </div>
-          <span class="result-count" id="listResultCount">0 movies</span>
+      <!-- MY LIST -->
+      <section class="page-section" id="my-list">
+        <div class="page-intro">
+          <p class="eyebrow">YOUR PERSONAL COLLECTION</p>
+          <h1>My <span class="gradient-text">List</span></h1>
+          <p class="subheading">All the movies you plan to watch or have already seen.</p>
         </div>
-        <div class="movie-grid" id="myListMovies"></div>
-        <div class="empty-state" id="myListEmpty"><div class="empty-icon">▤</div><h3>Your list is empty</h3><p>Explore movies and save the ones you want to watch.</p><button class="primary-button" data-page-link="explore">Explore movies</button></div>
+        
+        <div class="movie-grid" id="my-list-grid"></div>
       </section>
 
-      <!-- FAVORITES PAGE -->
-      <section class="page" id="favoritesPage" data-page="favorites">
-        <div class="page-intro"><p class="eyebrow">THE ONES YOU LOVE</p><h1>My <span class="gradient-text">Favorites</span></h1><p class="subheading">A collection of movies worth watching again and again.</p></div>
-        <div class="toolbar"><span class="result-count" id="favoriteResultCount">0 favorites</span></div>
-        <div class="movie-grid" id="favoriteMovies"></div>
-        <div class="empty-state" id="favoritesEmpty"><div class="empty-icon">♡</div><h3>No favorites yet</h3><p>Tap the heart on any movie to keep it in your favorites.</p><button class="primary-button" data-page-link="explore">Find favorites</button></div>
+      <!-- FAVORITES -->
+      <section class="page-section" id="favorites">
+        <div class="page-intro">
+          <p class="eyebrow">THE ONES YOU LOVE</p>
+          <h1>My <span class="gradient-text">Favorites</span></h1>
+          <p class="subheading">A collection of movies worth watching again and again.</p>
+        </div>
+        <div class="toolbar">
+          <div class="favorite-toolbar-copy">
+            <span class="result-count">Your favorite picks</span>
+            <span class="soft-label">♡ Saved favorites</span>
+          </div>
+          <a class="outline-button" href="#my-list">View all movies</a>
+        </div>
+        <div class="movie-grid" id="favorites-grid"></div>
       </section>
 
-      <!-- EXPLORE PAGE -->
-      <section class="page" id="explorePage" data-page="explore">
-        <div class="page-intro"><p class="eyebrow">FIND YOUR NEXT FAVORITE</p><h1>Explore <span class="gradient-text">movies</span></h1><p class="subheading">Search thousands of movies and discover stories from around the world.</p></div>
-        <form class="search-form" id="searchForm">
+      <!-- ADD MOVIE -->
+      <section class="page-section" id="add-movie">
+        <div class="page-intro">
+          <p class="eyebrow">GROW YOUR COLLECTION</p>
+          <h1>Add a <span class="gradient-text">Movie</span></h1>
+          <p class="subheading">Keep the details of a movie you want to remember.</p>
+        </div>
+
+        <div class="add-movie-layout">
+          <div class="add-movie-card">
+            <div class="add-card-heading"><span class="add-card-icon">＋</span><div><h2>Movie details</h2><p>Enter the basic information below.</p></div></div>
+            <form class="add-movie-form" id="add-movie-form">
+              <label for="movie-title">Movie title</label>
+              <input id="movie-title" name="title" type="text" placeholder="e.g. Interstellar">
+
+              <div class="form-two-columns">
+                <div><label for="movie-genre">Genre</label><select id="movie-genre" name="genre"><option value="">Choose a genre</option><option>Action</option><option>Adventure</option><option>Animation</option><option>Comedy</option><option>Drama</option><option>Fantasy</option><option>Romance</option><option>Sci-Fi</option><option>Thriller</option></select></div>
+                <div><label for="movie-year">Release year</label><input id="movie-year" name="year" type="number" placeholder="2026" min="1900" max="2099"></div>
+              </div>
+
+              <div class="form-two-columns">
+                <div><label for="movie-rating">Your rating</label><select id="movie-rating" name="rating"><option value="">Choose rating</option><option>10</option><option>9</option><option>8</option><option>7</option><option>6</option><option>5</option></select></div>
+                <div><label for="movie-status">Watch status</label><select id="movie-status" name="status"><option>To watch</option><option>Watched</option></select></div>
+              </div>
+
+              <label for="movie-picture">Poster image URL</label>
+              <input id="movie-picture" name="picture" type="url" placeholder="https://example.com/poster.jpg">
+
+              <label for="movie-plot">Movie plot (optional)</label>
+              <textarea id="movie-plot" name="plot" rows="3" placeholder="Write a short movie summary..."></textarea>
+              <label class="favorite-choice"><input type="checkbox" name="favorite"> <span>♡ Add this movie to my favorites</span></label>
+              <button class="primary-button add-submit" type="submit">＋ Save movie</button>
+              <p class="form-hint">Your movie will be added to your collection when you save it.</p>
+              <p class="form-message" id="form-message" aria-live="polite"></p>
+            </form>
+          </div>
+          <aside class="add-movie-tip"><span>✦</span><h3>Your movie diary</h3><p>Add a title, choose its genre, and mark whether you have watched it. You can also select your favorites.</p></aside>
+        </div>
+      </section>
+
+      <!-- EXPLORE -->
+      <section class="page-section" id="explore">
+        <div class="page-intro">
+          <p class="eyebrow">FIND YOUR NEXT FAVORITE</p>
+          <h1>Explore <span class="gradient-text">movies</span></h1>
+          <p class="subheading">Search and filter the movies saved in your personal collection.</p>
+        </div>
+        <form class="search-form" id="explore-search-form">
           <span class="search-icon">⌕</span>
-          <input id="searchInput" type="search" placeholder="Search by movie title..." autocomplete="off" aria-label="Search movies">
+          <input id="explore-search-input" type="search" placeholder="Search by movie title..." aria-label="Search movies">
           <button class="primary-button" type="submit">Search</button>
         </form>
         <div class="explore-tools">
-          <div class="filter-tabs" id="exploreFilters">
-            <button class="filter-tab active" data-category="popular">Popular</button>
-            <button class="filter-tab" data-category="top_rated">Top rated</button>
-            <button class="filter-tab" data-category="now_playing">Now playing</button>
-            <button class="filter-tab" data-category="upcoming">Upcoming</button>
+          <div class="filter-tabs">
+            <button class="filter-tab active" type="button" data-filter="all">All movies</button>
+            <button class="filter-tab" type="button" data-filter="watched">Watched</button>
+            <button class="filter-tab" type="button" data-filter="to-watch">To watch</button>
+            <button class="filter-tab" type="button" data-filter="favorites">Favorites</button>
           </div>
-          <span class="result-count" id="exploreResultCount">Popular movies</span>
+          <span class="result-count">All movies</span>
         </div>
-        <div class="status-message" id="apiMessage" role="status">Loading movies…</div>
-        <div class="movie-grid" id="exploreMovies"></div>
-        <div class="load-more-wrap"><button class="outline-button hidden" id="loadMoreButton">Load more movies</button></div>
+        <div class="notice-box"><span>ⓘ</span><p>Explore and filter the movies saved in your personal collection. No external API is used.</p></div>
+        <div class="movie-grid" id="explore-grid"></div>
       </section>
 
-      <!-- ABOUT PAGE -->
-      <section class="page" id="aboutPage" data-page="about">
+      <!-- NOTIFICATIONS / ALERTS -->
+      <section class="page-section" id="notifications">
+        <div class="page-intro">
+          <p class="eyebrow">UPDATES & REMINDERS</p>
+          <h1>Notifications <span class="gradient-text">Center</span></h1>
+          <p class="subheading">A place for your movie reminders and activity updates.</p>
+        </div>
+        <div class="notification-panel">
+          <article class="notification-item unread"><span class="notification-symbol purple">♡</span><div><strong>Build your favorites</strong><p>Tap the heart on a movie card to save a favorite.</p><small>Just now</small></div><span class="unread-dot"></span></article>
+          <article class="notification-item unread"><span class="notification-symbol blue">▤</span><div><strong>Your watchlist is ready</strong><p>Add movies you want to watch to your personal list.</p><small>Today</small></div><span class="unread-dot"></span></article>
+          <article class="notification-item"><span class="notification-symbol green">✓</span><div><strong>Welcome to Movie Tracker</strong><p>Your personal movie space has been created.</p><small>Today</small></div></article>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="page-section" id="about">
         <div class="about-hero">
           <div class="about-orb">▶</div>
-          <p class="eyebrow">A LITTLE ABOUT US</p>
+          <p class="eyebrow">A LITTLE ABOUT THIS PROJECT</p>
           <h1>Every movie has a story.<br><span class="gradient-text">Keep yours organized.</span></h1>
-          <p class="subheading">Movie Tracker is a simple place to discover films, build a watchlist, and keep the stories you love close.</p>
+          <p class="subheading">Movie Tracker is a personal space to explore films, organize a watchlist, and remember the stories you love.</p>
         </div>
         <div class="about-cards">
-          <article class="about-card"><div class="about-card-icon blue">⌕</div><h3>Discover</h3><p>Explore popular, top-rated, now-playing, and upcoming movies using live movie data.</p></article>
-          <article class="about-card"><div class="about-card-icon purple">♡</div><h3>Collect</h3><p>Save movies to your personal list and mark the titles you have already watched.</p></article>
-          <article class="about-card"><div class="about-card-icon green">✦</div><h3>Remember</h3><p>Keep your favorites together and return to the movies that made an impression.</p></article>
+          <article class="about-card"><div class="about-card-icon blue">⌕</div><h3>Discover</h3><p>Explore movie titles and learn about different genres.</p></article>
+          <article class="about-card"><div class="about-card-icon purple">♡</div><h3>Collect</h3><p>Keep the movies you want to watch in one organized place.</p></article>
+          <article class="about-card"><div class="about-card-icon green">✦</div><h3>Remember</h3><p>Mark movies you love and build your personal collection.</p></article>
         </div>
-        <div class="about-note"><strong>Made for movie lovers.</strong><p>This project is built with HTML, CSS, and JavaScript. Movie information is provided by TMDB.</p></div>
+        <div class="about-note"><strong>Made for movie lovers.</strong><p>This is a learning project built with HTML, CSS, and JavaScript. Interactive features will be added step by step as you learn JavaScript.</p></div>
       </section>
 
-      <footer class="footer"><span>© 2026 Movie Tracker</span><span>Made with <b>♥</b> for movie lovers</span></footer>
+      <!-- MOVIE DETAILS DIALOG -->
+      <dialog class="app-dialog details-dialog" id="details-dialog" aria-labelledby="modal-title">
+        <div class="dialog-content">
+          <button class="dialog-close" type="button" data-action="close-details" aria-label="Close dialog">×</button>
+          <img id="modal-image" class="dialog-poster" src="" alt="Movie poster">
+          <div class="dialog-details">
+            <p class="eyebrow">MOVIE DETAILS</p>
+            <h2 id="modal-title">Movie title</h2>
+            <p id="modal-meta" class="dialog-meta"></p>
+            <p id="modal-plot" class="dialog-plot"></p>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- MESSAGE DIALOG -->
+      <dialog class="app-dialog small-dialog" id="message-dialog" aria-labelledby="dialog-message">
+        <div class="small-dialog-content">
+          <h2>Movie Tracker</h2>
+          <p id="dialog-message"></p>
+          <button class="primary-button" type="button" data-action="close-message">Okay</button>
+        </div>
+      </dialog>
+
+      <!-- REMOVE CONFIRMATION DIALOG -->
+      <dialog class="app-dialog small-dialog" id="remove-dialog" aria-labelledby="remove-title">
+        <div class="small-dialog-content">
+          <h2 id="remove-title">Remove this movie?</h2>
+          <p>Are you sure you want to remove this movie from your collection?</p>
+          <div class="dialog-actions">
+            <button class="outline-button" type="button" id="cancel-remove">Cancel</button>
+            <button class="primary-button danger-button" type="button" id="confirm-remove">Yes, remove</button>
+          </div>
+        </div>
+      </dialog>
+
+      <!-- FOOTER -->
+      <footer class="footer">
+        <span>© 2026 Movie Tracker</span>
+        <span>Made with <b>♥</b> for movie lovers</span>
+      </footer>
+
     </main>
   </div>
-
-  <!-- Movie details dialog -->
-  <dialog class="movie-dialog" id="movieDialog">
-    <button class="dialog-close" id="closeDialog" aria-label="Close details">×</button>
-    <div id="movieDetailsContent"></div>
-  </dialog>
-  <div class="toast" id="toast" role="status"></div>
 </body>
 </html>
