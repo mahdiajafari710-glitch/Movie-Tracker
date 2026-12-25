@@ -1,5 +1,6 @@
-// TMDB API SETTINGS
-
+// =========================================================
+// STEP 1: TMDB API SETTINGS
+// =========================================================
 
 // This is your TMDB API key (v3).
 const API_KEY = "180471f1d822e040f56bcdf4d99dc8ed";
@@ -29,24 +30,106 @@ const GENRE_MAP = {
   37: "Western",
 };
 
+// =========================================================
+// STEP 2: MOVIE ARRAYS AND APP VARIABLES
+// =========================================================
 
-// MOVIE ARRAYS AND APP VARIABLES
-
-
-let movies = [];
+// This array contains only movies that the user saves to their own list.
+// Restore the collection saved in this browser, if available.
+let movies = loadMoviesFromStorage();
 
 // These arrays contain movies received from TMDB.
 let popularMovies = [];
 let exploreResults = [];
 
-let nextId = 1;
+// Keep custom movie IDs unique even after refreshing the page.
+let nextId = getNextMovieId();
 let currentFilter = "all";
 let searchTitle = "";
 let movieToRemove = null;
 let latestSearchRequest = 0;
 
+// Save only the user's own collection, not the temporary TMDB results.
+function saveMoviesToStorage() {
+  try {
+    localStorage.setItem("movieTrackerMovies", JSON.stringify(movies));
+    return true;
+  } catch (error) {
+    console.error("Could not save movies:", error);
+    return false;
+  }
+}
 
-// REQUEST DATA FROM TMDB
+// Read the saved JSON string and convert it back into an array.
+function loadMoviesFromStorage() {
+  try {
+    const savedMovies = localStorage.getItem("movieTrackerMovies");
+
+    if (savedMovies !== null) {
+      const parsedMovies = JSON.parse(savedMovies);
+
+      if (Array.isArray(parsedMovies)) {
+        return parsedMovies;
+      }
+    }
+  } catch (error) {
+    console.error("Could not load saved movies:", error);
+  }
+
+  return [];
+}
+
+// Find the next available ID for movies added through the form.
+function getNextMovieId() {
+  let highestId = 0;
+
+  for (let i = 0; i < movies.length; i++) {
+    if (typeof movies[i].id === "string" && movies[i].id.startsWith("local-")) {
+      const number = Number(movies[i].id.substring(6));
+
+      if (Number.isInteger(number) && number > highestId) {
+        highestId = number;
+      }
+    }
+  }
+
+  return highestId + 1;
+}
+
+// Read starter movies only when this browser has no saved collection.
+async function loadMoviesFromJSON() {
+  try {
+    if (localStorage.getItem("movieTrackerMovies") !== null) {
+      return;
+    }
+
+    const response = await fetch("movies.json");
+
+    if (!response.ok) {
+      throw new Error("Could not load movies.json");
+    }
+
+    const initialMovies = await response.json();
+
+    if (!Array.isArray(initialMovies)) {
+      throw new Error("movies.json must contain an array");
+    }
+
+    // Do not overwrite movies the user added while the file was loading.
+    if (movies.length === 0 && localStorage.getItem("movieTrackerMovies") === null) {
+      movies = initialMovies;
+      nextId = getNextMovieId();
+      saveMoviesToStorage();
+      updateMoviePages();
+    }
+  } catch (error) {
+    console.error("Could not load initial movies:", error);
+  }
+}
+
+// =========================================================
+// STEP 3: REQUEST DATA FROM TMDB
+// =========================================================
 
 // This function sends a request and returns the JSON response.
 async function requestTMDB(endpoint, parameters) {
@@ -67,9 +150,9 @@ async function requestTMDB(endpoint, parameters) {
   return data;
 }
 
-
-// CLEAN AND TRANSFORM TMDB MOVIE DATA
-
+// =========================================================
+// STEP 4: CLEAN AND TRANSFORM TMDB MOVIE DATA
+// =========================================================
 
 // This function changes one TMDB movie into our movie object structure.
 function cleanMovieData(apiMovie) {
@@ -121,9 +204,9 @@ function cleanMovieList(apiMovies) {
   return cleanedMovies;
 }
 
-
+// =========================================================
 // STEP 5: CREATE MOVIE CARD HTML
-
+// =========================================================
 
 // This helper safely displays text received from the API or a form.
 function escapeHTML(value) {
@@ -194,8 +277,9 @@ function showCards(gridId, movieList) {
   }
 }
 
-
-//  PREPARE API MOVIES WITH THE USER'S SAVED STATUS
+// =========================================================
+// STEP 6: PREPARE API MOVIES WITH THE USER'S SAVED STATUS
+// =========================================================
 
 // A popular or search movie can also be in the user's collection.
 // This function adds the saved watch/favorite status before displaying it.
@@ -233,9 +317,9 @@ function prepareMoviesForDisplay(movieList) {
   return preparedMovies;
 }
 
-
-// FETCH POPULAR MOVIES WHEN THE PAGE LOADS
-
+// =========================================================
+// STEP 7: FETCH POPULAR MOVIES WHEN THE PAGE LOADS
+// =========================================================
 
 const apiStatus = document.getElementById("api-status");
 
@@ -291,8 +375,9 @@ async function fetchPopularMovies() {
   }
 }
 
-//  SEARCH MOVIES USING THE TMDB SEARCH ENDPOINT
-
+// =========================================================
+// STEP 8: SEARCH MOVIES USING THE TMDB SEARCH ENDPOINT
+// =========================================================
 
 async function searchMoviesFromAPI(searchTerm) {
   const cleanedSearchTerm = searchTerm.trim();
@@ -354,8 +439,9 @@ async function searchMoviesFromAPI(searchTerm) {
   }
 }
 
-// DISPLAY THE USER'S MOVIE COLLECTION AND STATISTICS
-
+// =========================================================
+// STEP 9: DISPLAY THE USER'S MOVIE COLLECTION AND STATISTICS
+// =========================================================
 
 function displayStats(movieList) {
   let watched = 0;
@@ -447,9 +533,9 @@ function searchMovies(movieList, searchText) {
   return moviesWeFound;
 }
 
-
-//  ADD, WATCH, FAVORITE, AND REMOVE MOVIES
-
+// =========================================================
+// STEP 10: ADD, WATCH, FAVORITE, AND REMOVE MOVIES
+// =========================================================
 
 function findMovieById(targetId) {
   let selectedMovie = movies.find(function (movie) {
@@ -507,6 +593,7 @@ function addMovieToCollection(targetId) {
   };
 
   movies.push(newMovie);
+  saveMoviesToStorage();
   updateMoviePages();
   showMessage(`"${newMovie.title}" was added to your list.`);
 }
@@ -528,6 +615,7 @@ function addNewMovie(title, genre, year, rating, picture, plot, isWatched, isFav
 
   nextId++;
   movies.push(newMovie);
+  saveMoviesToStorage();
 }
 
 function toggleWatch(targetId) {
@@ -537,6 +625,7 @@ function toggleWatch(targetId) {
     }
   }
 
+  saveMoviesToStorage();
   updateMoviePages();
 }
 
@@ -547,6 +636,7 @@ function toggleFavorite(targetId) {
     }
   }
 
+  saveMoviesToStorage();
   updateMoviePages();
 }
 
@@ -554,6 +644,7 @@ function removeMovie(targetId) {
   for (let i = 0; i < movies.length; i++) {
     if (movies[i].id === targetId) {
       movies.splice(i, 1);
+      saveMoviesToStorage();
       break;
     }
   }
@@ -561,9 +652,9 @@ function removeMovie(targetId) {
   updateMoviePages();
 }
 
-
-// MESSAGE, DETAILS, AND THEME FUNCTIONS
-
+// =========================================================
+// STEP 11: MESSAGE, DETAILS, AND THEME FUNCTIONS
+// =========================================================
 
 const messageDialog = document.getElementById("message-dialog");
 const dialogMessage = document.getElementById("dialog-message");
@@ -637,8 +728,9 @@ for (let i = 0; i < pageLinks.length; i++) {
   });
 }
 
-
-//  ADD MOVIE FORM
+// =========================================================
+// STEP 12: ADD MOVIE FORM
+// =========================================================
 
 const addMovieForm = document.getElementById("add-movie-form");
 const formMessage = document.getElementById("form-message");
@@ -682,9 +774,9 @@ if (addMovieForm !== null) {
   });
 }
 
-
-//  MOVIE CARD BUTTONS AND DETAILS
-
+// =========================================================
+// STEP 13: MOVIE CARD BUTTONS AND DETAILS
+// =========================================================
 
 const movieGrids = document.querySelectorAll(".movie-grid");
 const detailsDialog = document.getElementById("details-dialog");
@@ -772,9 +864,9 @@ if (cancelRemoveBtn !== null) {
   });
 }
 
-
-//  EXPLORE SEARCH, FILTERS, AND QUICK SEARCH
-
+// =========================================================
+// STEP 14: EXPLORE SEARCH, FILTERS, AND QUICK SEARCH
+// =========================================================
 
 const exploreSearchForm = document.getElementById("explore-search-form");
 const exploreSearchInput = document.getElementById("explore-search-input");
@@ -810,10 +902,11 @@ if (quickSearchInput !== null) {
   });
 }
 
-
-//  START THE APPLICATION
-
+// =========================================================
+// STEP 15: START THE APPLICATION
+// =========================================================
 
 showView("dashboard");
 updateMoviePages();
+loadMoviesFromJSON();
 fetchPopularMovies();
