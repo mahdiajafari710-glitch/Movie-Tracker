@@ -1355,3 +1355,29 @@ body[data-theme="dark"] .add-movie-form textarea {
   .dialog-poster { max-height: 220px; object-fit: contain; }
   .dialog-details { padding-right: 0; }
 }
+
+/* TMDB API loading and request messages */
+.api-status {
+  min-height: 18px;
+  margin: 10px 0 14px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.api-status.success {
+  color: #23845f;
+}
+
+.api-status.error {
+  color: #c7465b;
+}
+
+
+.poster-card .poster-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

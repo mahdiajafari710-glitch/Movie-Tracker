@@ -60,7 +60,7 @@
         <div class="topbar-actions">
           <label class="quick-search">
             <span>⌕</span>
-            <input id="quick-search-input" type="search" placeholder="Quick search..." aria-label="Quick search">
+            <input id="quick-search-input" type="search" placeholder="Search TMDB... (press Enter)" aria-label="Search TMDB movies">
           </label>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
           <a class="top-icon" href="#notifications" aria-label="Notifications">♧<i></i></a>
@@ -100,11 +100,11 @@
 
         <section class="content-section">
           <div class="section-heading">
-            <div><p class="eyebrow">HANDPICKED FOR YOU</p><h2>My Movie Collection</h2><p class="section-description">Movies from your starter collection.</p></div>
+            <div><p class="eyebrow">DISCOVER WHAT IS POPULAR</p><h2>Popular Movies</h2><p class="section-description">Popular movies from TMDB. Add a movie to keep it in your personal list.</p></div>
             <a class="text-button" href="#my-list">View my list <span>→</span></a>
           </div>
 
-          <!-- Teacher's displayCards(movies) function inserts cards here -->
+          <!-- Popular TMDB movies are displayed here. -->
           <div class="movie-grid" id="list-grid"></div>
         </section>
 
@@ -193,13 +193,14 @@
         <div class="page-intro">
           <p class="eyebrow">FIND YOUR NEXT FAVORITE</p>
           <h1>Explore <span class="gradient-text">movies</span></h1>
-          <p class="subheading">Search and filter the movies saved in your personal collection.</p>
+          <p class="subheading">Search TMDB for movies, or filter the movies saved in your personal collection.</p>
         </div>
         <form class="search-form" id="explore-search-form">
           <span class="search-icon">⌕</span>
           <input id="explore-search-input" type="search" placeholder="Search by movie title..." aria-label="Search movies">
           <button class="primary-button" type="submit">Search</button>
         </form>
+        <p id="api-status" class="api-status" aria-live="polite">Loading popular movies from TMDB...</p>
         <div class="explore-tools">
           <div class="filter-tabs">
             <button class="filter-tab active" type="button" data-filter="all">All movies</button>
@@ -209,7 +210,7 @@
           </div>
           <span class="result-count">All movies</span>
         </div>
-        <div class="notice-box"><span>ⓘ</span><p>Explore and filter the movies saved in your personal collection. No external API is used.</p></div>
+        <div class="notice-box"><span>ⓘ</span><p>Choose “All movies” to browse TMDB results. The Watched, To watch, and Favorites filters show movies in your personal list.</p></div>
         <div class="movie-grid" id="explore-grid"></div>
       </section>
 
@@ -240,7 +241,7 @@
           <article class="about-card"><div class="about-card-icon purple">♡</div><h3>Collect</h3><p>Keep the movies you want to watch in one organized place.</p></article>
           <article class="about-card"><div class="about-card-icon green">✦</div><h3>Remember</h3><p>Mark movies you love and build your personal collection.</p></article>
         </div>
-        <div class="about-note"><strong>Made for movie lovers.</strong><p>This is a learning project built with HTML, CSS, and JavaScript. Interactive features will be added step by step as you learn JavaScript.</p></div>
+        <div class="about-note"><strong>Movie data credits</strong><p>This product uses the TMDB API but is not endorsed or certified by TMDB. Movie data and images are provided by <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">The Movie Database (TMDB)</a>. Review the <a href="https://www.themoviedb.org/about/logos-attribution" target="_blank" rel="noopener noreferrer">official TMDB logo and attribution guidelines</a> before publishing this project.</p></div>
       </section>
 
       <!-- MOVIE DETAILS DIALOG -->
@@ -281,7 +282,7 @@
       <!-- FOOTER -->
       <footer class="footer">
         <span>© 2026 Movie Tracker</span>
-        <span>Made with <b>♥</b> for movie lovers</span>
+        <span>Made with <b>♥</b> for movie lovers · Uses TMDB APIs, but is not endorsed or certified by TMDB.</span>
       </footer>
 
     </main>

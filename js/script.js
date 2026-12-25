@@ -1,112 +1,374 @@
-// Movie data
-let movies = [
-  {
-    id: 1,
-    title: "Spider-Man: Into the Spider-Verse",
-    genre: "Animation",
-    year: 2018,
-    rating: 9,
-    picture: "https://image.tmdb.org/t/p/w500/8Vt6mWEReuy4Of61Lnj5Xj704m8.jpg",
-    plot: "Miles Morales becomes Spider-Man and meets other Spider-people from different dimensions.",
-    isWatched: false,
-    isFavorite: false,
-  },
-  {
-    id: 2,
-    title: "The Dark Knight",
-    genre: "Action",
-    year: 2008,
-    rating: 10,
-    picture: "https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-    plot: "Batman faces the Joker, a criminal mastermind who brings chaos to Gotham City.",
-    isWatched: true,
-    isFavorite: false,
-  },
-  {
-    id: 3,
-    title: "Inception",
-    genre: "Sci-Fi",
-    year: 2010,
-    rating: 9,
-    picture: "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
-    plot: "A skilled thief enters people's dreams to steal secrets and is offered one last job.",
-    isWatched: false,
-    isFavorite: true,
-  },
-  {
-    id: 4,
-    title: "Coco",
-    genre: "Animation",
-    year: 2017,
-    rating: 8,
-    picture: "https://image.tmdb.org/t/p/w500/gGEsBPAijhVUFoiNpgZXqRVWJt2.jpg",
-    plot: "Aspiring musician Miguel journeys to the Land of the Dead to learn about his family.",
-    isWatched: false,
-    isFavorite: false,
-  },
-];
+// TMDB API SETTINGS
 
-let nextId = 5;
+
+// This is your TMDB API key (v3).
+const API_KEY = "180471f1d822e040f56bcdf4d99dc8ed";
+const API_BASE_URL = "https://api.themoviedb.org/3";
+const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
+
+// TMDB sends genre IDs. This object changes each ID into a readable name.
+const GENRE_MAP = {
+  28: "Action",
+  12: "Adventure",
+  16: "Animation",
+  35: "Comedy",
+  80: "Crime",
+  99: "Documentary",
+  18: "Drama",
+  10751: "Family",
+  14: "Fantasy",
+  36: "History",
+  27: "Horror",
+  10402: "Music",
+  9648: "Mystery",
+  10749: "Romance",
+  878: "Sci-Fi",
+  10770: "TV Movie",
+  53: "Thriller",
+  10752: "War",
+  37: "Western",
+};
+
+
+// MOVIE ARRAYS AND APP VARIABLES
+
+
+let movies = [];
+
+// These arrays contain movies received from TMDB.
+let popularMovies = [];
+let exploreResults = [];
+
+let nextId = 1;
 let currentFilter = "all";
 let searchTitle = "";
 let movieToRemove = null;
+let latestSearchRequest = 0;
 
-// create movie cards
-// input --> movie list and the id of the place where cards should appear
-function displayCards(movieList, placeId) {
+
+// REQUEST DATA FROM TMDB
+
+// This function sends a request and returns the JSON response.
+async function requestTMDB(endpoint, parameters) {
+  const queryParameters = new URLSearchParams(parameters);
+
+  // TMDB API v3 accepts the api_key query parameter.
+  queryParameters.set("api_key", API_KEY);
+
+  const requestURL = `${API_BASE_URL}${endpoint}?${queryParameters.toString()}`;
+  const response = await fetch(requestURL);
+
+  // Stop here when the server returns an unsuccessful status code.
+  if (!response.ok) {
+    throw new Error(`TMDB request failed. Status: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data;
+}
+
+
+// CLEAN AND TRANSFORM TMDB MOVIE DATA
+
+
+// This function changes one TMDB movie into our movie object structure.
+function cleanMovieData(apiMovie) {
+  let movieGenres = [];
+
+  if (Array.isArray(apiMovie.genre_ids)) {
+    for (let i = 0; i < apiMovie.genre_ids.length; i++) {
+      const genreName = GENRE_MAP[apiMovie.genre_ids[i]];
+
+      if (genreName !== undefined) {
+        movieGenres.push(genreName);
+      }
+    }
+  }
+
+  let movieYear = "Unknown";
+  if (apiMovie.release_date !== undefined && apiMovie.release_date !== "") {
+    movieYear = Number(apiMovie.release_date.substring(0, 4));
+  }
+
+  let moviePicture = "";
+  if (apiMovie.poster_path !== null && apiMovie.poster_path !== undefined) {
+    moviePicture = IMAGE_BASE_URL + apiMovie.poster_path;
+  }
+
+  return {
+    id: `tmdb-${apiMovie.id}`,
+    tmdbId: apiMovie.id,
+    title: apiMovie.title || "Untitled movie",
+    genre: movieGenres.length > 0 ? movieGenres.join(", ") : "Unknown genre",
+    year: movieYear,
+    rating: Number(apiMovie.vote_average || 0),
+    picture: moviePicture,
+    plot: apiMovie.overview || "No description is available.",
+    isWatched: false,
+    isFavorite: false,
+    isInCollection: false,
+  };
+}
+
+// Transform an array of TMDB movies into our movie object array.
+function cleanMovieList(apiMovies) {
+  let cleanedMovies = [];
+
+  for (let i = 0; i < apiMovies.length; i++) {
+    cleanedMovies.push(cleanMovieData(apiMovies[i]));
+  }
+
+  return cleanedMovies;
+}
+
+
+// STEP 5: CREATE MOVIE CARD HTML
+
+
+// This helper safely displays text received from the API or a form.
+function escapeHTML(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+// displayCards only creates and returns HTML.
+// It does not fetch data, clean data, or insert HTML into the page.
+function displayCards(movieList) {
   let movieCards = "";
 
-  for (let i = 0; i < movieList.length; i = i + 1) {
-    let {
-      id: movieId,
-      title: movieTitle,
-      genre: movieGenre,
-      year: releaseYear,
-      rating: movieRating,
-      picture: moviePicture,
-    } = movieList[i];
+  if (movieList.length === 0) {
+    return `<p class="empty-message">No movies found.</p>`;
+  }
 
-    let movieCard = `
-      <article class="poster-card" data-movie-id="${movieId}" style="background-image: url('${moviePicture || ""}');">
+  for (let i = 0; i < movieList.length; i++) {
+    const movie = movieList[i];
+    const movieTitle = escapeHTML(movie.title);
+    const movieGenre = escapeHTML(movie.genre);
+    const releaseYear = escapeHTML(movie.year);
+    const movieRating = Number(movie.rating || 0).toFixed(1);
+    const moviePicture = escapeHTML(movie.picture || "");
+
+    let movieActions = "";
+
+    if (movie.isInCollection === true) {
+      movieActions = `
+        <button type="button" class="favorite-button ${movie.isFavorite ? "is-favorite" : ""}" data-id="${escapeHTML(movie.id)}" aria-label="Toggle favorite">${movie.isFavorite ? "♥" : "♡"}</button>
+        <button type="button" class="watch-button ${movie.isWatched ? "is-watched" : ""}" data-id="${escapeHTML(movie.id)}">${movie.isWatched ? "Watched" : "To Watch"}</button>
+        <button type="button" class="remove-button" data-id="${escapeHTML(movie.id)}">Remove</button>`;
+    } else {
+      movieActions = `
+        <button type="button" class="watch-button add-to-list-button" data-id="${escapeHTML(movie.id)}">＋ Add to My List</button>`;
+    }
+
+    const movieCard = `
+      <article class="poster-card" data-movie-id="${escapeHTML(movie.id)}">
+        ${moviePicture !== "" ? `<img class="poster-image" src="${moviePicture}" alt="${movieTitle} poster" loading="lazy">` : ""}
         <span class="chip">★ ${movieRating}</span>
-        <button type="button" class="favorite-button ${movieList[i].isFavorite ? "is-favorite" : ""}" data-id="${movieId}" aria-label="Toggle favorite">${movieList[i].isFavorite ? "❤️" : "🖤"}</button>
         <div class="card-info">
           <h3>${movieTitle}</h3>
           <div class="tags">
             <span>${movieGenre}</span>
             <span>${releaseYear}</span>
           </div>
-          <button type="button" class="watch-button ${movieList[i].isWatched ? "is-watched" : ""}" data-id="${movieId}">${movieList[i].isWatched ? "Watched" : "To Watch"}</button>
-          <button type="button" class="remove-button" data-id="${movieId}">Remove</button>
+          ${movieActions}
         </div>
       </article>`;
 
     movieCards = movieCards + movieCard;
   }
 
-  if (movieList.length == 0) {
-    movieCards = `<p class="empty-message">No movies found.</p>`;
-  }
+  return movieCards;
+}
 
-  const movieGrid = document.getElementById(placeId);
+// This function puts returned HTML into the chosen movie grid.
+// Keeping this separate means displayCards() only creates HTML.
+function showCards(gridId, movieList) {
+  const movieGrid = document.getElementById(gridId);
+
   if (movieGrid !== null) {
-    movieGrid.innerHTML = movieCards;
+    movieGrid.innerHTML = displayCards(movieList);
   }
 }
 
-// display the movie statistics
-function displayStats(movies) {
+
+//  PREPARE API MOVIES WITH THE USER'S SAVED STATUS
+
+// A popular or search movie can also be in the user's collection.
+// This function adds the saved watch/favorite status before displaying it.
+function prepareMoviesForDisplay(movieList) {
+  let preparedMovies = [];
+
+  for (let i = 0; i < movieList.length; i++) {
+    let movieForCard = {
+      id: movieList[i].id,
+      tmdbId: movieList[i].tmdbId,
+      title: movieList[i].title,
+      genre: movieList[i].genre,
+      year: movieList[i].year,
+      rating: movieList[i].rating,
+      picture: movieList[i].picture,
+      plot: movieList[i].plot,
+      isWatched: false,
+      isFavorite: false,
+      isInCollection: false,
+    };
+
+    const savedMovie = movies.find(function (movie) {
+      return movie.id === movieList[i].id;
+    });
+
+    if (savedMovie !== undefined) {
+      movieForCard.isWatched = savedMovie.isWatched;
+      movieForCard.isFavorite = savedMovie.isFavorite;
+      movieForCard.isInCollection = true;
+    }
+
+    preparedMovies.push(movieForCard);
+  }
+
+  return preparedMovies;
+}
+
+
+// FETCH POPULAR MOVIES WHEN THE PAGE LOADS
+
+
+const apiStatus = document.getElementById("api-status");
+
+function showApiStatus(message, statusType) {
+  if (apiStatus !== null) {
+    apiStatus.textContent = message;
+    apiStatus.className = "api-status";
+
+    if (statusType !== undefined && statusType !== "") {
+      apiStatus.classList.add(statusType);
+    }
+  }
+}
+
+async function fetchPopularMovies() {
+  // Remember this value so a slower popular request cannot replace a newer search.
+  const searchRequestAtStart = latestSearchRequest;
+  const popularGrid = document.getElementById("list-grid");
+
+  if (popularGrid !== null) {
+    popularGrid.innerHTML = `<p class="empty-message">Loading popular movies...</p>`;
+  }
+
+  showApiStatus("Loading popular movies from TMDB...");
+
+  try {
+    const data = await requestTMDB("/movie/popular", {
+      language: "en-US",
+      page: "1",
+    });
+
+    if (!Array.isArray(data.results)) {
+      throw new Error("The popular movies response did not contain a results array.");
+    }
+
+    popularMovies = cleanMovieList(data.results);
+
+    if (latestSearchRequest === searchRequestAtStart) {
+      exploreResults = popularMovies;
+      showApiStatus(`Popular movies loaded: ${popularMovies.length} movies.`, "success");
+    }
+
+    updateMoviePages();
+  } catch (error) {
+    popularMovies = [];
+
+    if (latestSearchRequest === searchRequestAtStart) {
+      exploreResults = [];
+      showApiStatus(`Could not load popular movies. ${error.message}`, "error");
+    }
+
+    updateMoviePages();
+  }
+}
+
+//  SEARCH MOVIES USING THE TMDB SEARCH ENDPOINT
+
+
+async function searchMoviesFromAPI(searchTerm) {
+  const cleanedSearchTerm = searchTerm.trim();
+  const thisSearchRequest = latestSearchRequest + 1;
+  latestSearchRequest = thisSearchRequest;
+  searchTitle = cleanedSearchTerm;
+
+  // An empty search shows the popular movies again.
+  if (cleanedSearchTerm === "") {
+    currentFilter = "all";
+    exploreResults = popularMovies;
+    updateFilterButtons();
+    updateMoviePages();
+    showApiStatus("Showing popular movies from TMDB.", "success");
+    return;
+  }
+
+  currentFilter = "all";
+  updateFilterButtons();
+  showApiStatus(`Searching TMDB for "${cleanedSearchTerm}"...`);
+
+  // Clear the old results while the new search is loading.
+  exploreResults = [];
+  updateMoviePages();
+
+  try {
+    const data = await requestTMDB("/search/movie", {
+      query: cleanedSearchTerm,
+      include_adult: "false",
+      language: "en-US",
+      page: "1",
+    });
+
+    // Ignore an older response if the user has already started another search.
+    if (thisSearchRequest !== latestSearchRequest) {
+      return;
+    }
+
+    if (!Array.isArray(data.results)) {
+      throw new Error("The search response did not contain a results array.");
+    }
+
+    exploreResults = cleanMovieList(data.results);
+    updateMoviePages();
+
+    if (exploreResults.length === 0) {
+      showApiStatus(`No movies were found for "${cleanedSearchTerm}". Try another title.`, "error");
+    } else {
+      showApiStatus(`Found ${exploreResults.length} movies for "${cleanedSearchTerm}".`, "success");
+    }
+  } catch (error) {
+    if (thisSearchRequest !== latestSearchRequest) {
+      return;
+    }
+
+    exploreResults = [];
+    updateMoviePages();
+    showApiStatus(`The movie search failed. ${error.message}`, "error");
+  }
+}
+
+// DISPLAY THE USER'S MOVIE COLLECTION AND STATISTICS
+
+
+function displayStats(movieList) {
   let watched = 0;
   let fav = 0;
-  let total = movies.length;
+  let total = movieList.length;
 
   const sideWatch = document.getElementById("side-watched");
   const sideTotal = document.getElementById("side-total");
   const sideFav = document.getElementById("side-fav");
 
-  for (let i = 0; i < movies.length; i++) {
-    if (movies[i].isWatched == true) watched++;
-    if (movies[i].isFavorite == true) fav++;
+  for (let i = 0; i < movieList.length; i++) {
+    if (movieList[i].isWatched === true) watched++;
+    if (movieList[i].isFavorite === true) fav++;
   }
 
   if (sideFav !== null) sideFav.textContent = fav;
@@ -114,7 +376,195 @@ function displayStats(movies) {
   if (sideWatch !== null) sideWatch.textContent = watched;
 }
 
-// show a message in the message dialog
+function filterMovies(movieList, filterType) {
+  let filteredMovies = [];
+
+  for (let i = 0; i < movieList.length; i++) {
+    if (filterType === "all") {
+      filteredMovies.push(movieList[i]);
+    } else if (filterType === "to-watch" && movieList[i].isWatched === false) {
+      filteredMovies.push(movieList[i]);
+    } else if (filterType === "watched" && movieList[i].isWatched === true) {
+      filteredMovies.push(movieList[i]);
+    } else if (filterType === "favorites" && movieList[i].isFavorite === true) {
+      filteredMovies.push(movieList[i]);
+    }
+  }
+
+  return filteredMovies;
+}
+
+function updateFilterButtons() {
+  const filterButtons = document.querySelectorAll(".filter-tab");
+
+  for (let i = 0; i < filterButtons.length; i++) {
+    filterButtons[i].classList.remove("active");
+
+    if (filterButtons[i].getAttribute("data-filter") === currentFilter) {
+      filterButtons[i].classList.add("active");
+    }
+  }
+}
+
+function updateMoviePages() {
+  const favoriteMovies = filterMovies(movies, "favorites");
+  const preparedPopularMovies = prepareMoviesForDisplay(popularMovies);
+
+  let moviesToExplore = [];
+
+  if (currentFilter === "all") {
+    moviesToExplore = prepareMoviesForDisplay(exploreResults);
+  } else {
+    moviesToExplore = filterMovies(movies, currentFilter);
+
+    if (searchTitle !== "") {
+      moviesToExplore = searchMovies(moviesToExplore, searchTitle);
+    }
+  }
+
+  showCards("list-grid", preparedPopularMovies);
+  showCards("my-list-grid", movies);
+  showCards("favorites-grid", favoriteMovies);
+  showCards("explore-grid", moviesToExplore);
+  displayStats(movies);
+
+  const exploreCount = document.querySelector("#explore .result-count");
+  if (exploreCount !== null) {
+    exploreCount.textContent = `${moviesToExplore.length} movies`;
+  }
+}
+
+// Search inside the user's own saved list (used with collection filters).
+function searchMovies(movieList, searchText) {
+  let moviesWeFound = [];
+
+  for (let i = 0; i < movieList.length; i++) {
+    if (movieList[i].title.toLowerCase().includes(searchText.toLowerCase())) {
+      moviesWeFound.push(movieList[i]);
+    }
+  }
+
+  return moviesWeFound;
+}
+
+
+//  ADD, WATCH, FAVORITE, AND REMOVE MOVIES
+
+
+function findMovieById(targetId) {
+  let selectedMovie = movies.find(function (movie) {
+    return movie.id === targetId;
+  });
+
+  if (selectedMovie !== undefined) {
+    return selectedMovie;
+  }
+
+  selectedMovie = popularMovies.find(function (movie) {
+    return movie.id === targetId;
+  });
+
+  if (selectedMovie !== undefined) {
+    return selectedMovie;
+  }
+
+  selectedMovie = exploreResults.find(function (movie) {
+    return movie.id === targetId;
+  });
+
+  return selectedMovie;
+}
+
+function addMovieToCollection(targetId) {
+  const selectedMovie = findMovieById(targetId);
+
+  if (selectedMovie === undefined) {
+    showMessage("This movie could not be found.");
+    return;
+  }
+
+  const alreadySaved = movies.some(function (movie) {
+    return movie.id === selectedMovie.id;
+  });
+
+  if (alreadySaved === true) {
+    showMessage("This movie is already in your list.");
+    return;
+  }
+
+  const newMovie = {
+    id: selectedMovie.id,
+    tmdbId: selectedMovie.tmdbId,
+    title: selectedMovie.title,
+    genre: selectedMovie.genre,
+    year: selectedMovie.year,
+    rating: selectedMovie.rating,
+    picture: selectedMovie.picture,
+    plot: selectedMovie.plot,
+    isWatched: false,
+    isFavorite: false,
+    isInCollection: true,
+  };
+
+  movies.push(newMovie);
+  updateMoviePages();
+  showMessage(`"${newMovie.title}" was added to your list.`);
+}
+
+function addNewMovie(title, genre, year, rating, picture, plot, isWatched, isFavorite) {
+  const newMovie = {
+    id: `local-${nextId}`,
+    tmdbId: null,
+    title: title,
+    genre: genre,
+    year: year,
+    rating: rating,
+    picture: picture,
+    plot: plot,
+    isWatched: isWatched,
+    isFavorite: isFavorite,
+    isInCollection: true,
+  };
+
+  nextId++;
+  movies.push(newMovie);
+}
+
+function toggleWatch(targetId) {
+  for (let i = 0; i < movies.length; i++) {
+    if (movies[i].id === targetId) {
+      movies[i].isWatched = !movies[i].isWatched;
+    }
+  }
+
+  updateMoviePages();
+}
+
+function toggleFavorite(targetId) {
+  for (let i = 0; i < movies.length; i++) {
+    if (movies[i].id === targetId) {
+      movies[i].isFavorite = !movies[i].isFavorite;
+    }
+  }
+
+  updateMoviePages();
+}
+
+function removeMovie(targetId) {
+  for (let i = 0; i < movies.length; i++) {
+    if (movies[i].id === targetId) {
+      movies.splice(i, 1);
+      break;
+    }
+  }
+
+  updateMoviePages();
+}
+
+
+// MESSAGE, DETAILS, AND THEME FUNCTIONS
+
+
 const messageDialog = document.getElementById("message-dialog");
 const dialogMessage = document.getElementById("dialog-message");
 
@@ -125,13 +575,12 @@ function showMessage(messageText) {
   }
 }
 
-// toggle light and dark mode
 const toggleBtn = document.getElementById("theme-toggle");
 const body = document.querySelector("body");
 
 if (toggleBtn !== null) {
   toggleBtn.addEventListener("click", function () {
-    if (body.getAttribute("data-theme") == "dark") {
+    if (body.getAttribute("data-theme") === "dark") {
       body.removeAttribute("data-theme");
       toggleBtn.textContent = "🌙";
       toggleBtn.setAttribute("aria-label", "Switch to dark mode");
@@ -143,7 +592,6 @@ if (toggleBtn !== null) {
   });
 }
 
-// navigation: show one page at a time
 const navigationBtns = document.querySelectorAll(".nav-link");
 const views = document.querySelectorAll(".page-section");
 
@@ -157,10 +605,12 @@ function showView(viewId) {
   }
 
   const selectedView = document.getElementById(viewId);
-  if (selectedView !== null) selectedView.classList.add("active");
+  if (selectedView !== null) {
+    selectedView.classList.add("active");
+  }
 
   for (let i = 0; i < navigationBtns.length; i++) {
-    if (navigationBtns[i].getAttribute("href") == "#" + viewId) {
+    if (navigationBtns[i].getAttribute("href") === `#${viewId}`) {
       navigationBtns[i].classList.add("active");
     }
   }
@@ -174,12 +624,12 @@ for (let i = 0; i < navigationBtns.length; i++) {
   });
 }
 
-// make links and buttons that point to another page work
 const pageLinks = document.querySelectorAll('a[href^="#"]:not(.nav-link)');
 for (let i = 0; i < pageLinks.length; i++) {
   pageLinks[i].addEventListener("click", function (event) {
     const viewId = event.currentTarget.getAttribute("href").substring(1);
     const linkedView = document.getElementById(viewId);
+
     if (linkedView !== null && linkedView.classList.contains("page-section")) {
       event.preventDefault();
       showView(viewId);
@@ -187,25 +637,9 @@ for (let i = 0; i < pageLinks.length; i++) {
   });
 }
 
-// create a new movie object and put it in the movies array
-function addNewMovie(title, genre, year, rating, picture, plot, isWatched, isFavorite) {
-  let newMovie = {
-    id: nextId,
-    title: title,
-    genre: genre,
-    year: year,
-    rating: rating,
-    picture: picture,
-    plot: plot,
-    isWatched: isWatched,
-    isFavorite: isFavorite,
-  };
 
-  nextId++;
-  movies.push(newMovie);
-}
+//  ADD MOVIE FORM
 
-// connect the Add Movie form to the addNewMovie function
 const addMovieForm = document.getElementById("add-movie-form");
 const formMessage = document.getElementById("form-message");
 
@@ -219,16 +653,16 @@ if (addMovieForm !== null) {
     const rating = Number(document.getElementById("movie-rating").value);
     const picture = document.getElementById("movie-picture").value.trim();
     const plot = document.getElementById("movie-plot").value.trim();
-    const isWatched = document.getElementById("movie-status").value == "Watched";
+    const isWatched = document.getElementById("movie-status").value === "Watched";
     const isFavorite = addMovieForm.querySelector('input[name="favorite"]').checked;
 
-    if (title == "" || genre == "" || year == 0 || rating == 0) {
+    if (title === "" || genre === "" || year === 0 || rating === 0) {
       formMessage.textContent = "Please complete the title, genre, year, and rating fields.";
       formMessage.classList.remove("success");
       return;
     }
 
-    if (year < 1900 || year > 2027) {
+    if (year < 1900 || year > 2099) {
       formMessage.textContent = "Please enter a valid release year.";
       formMessage.classList.remove("success");
       return;
@@ -238,19 +672,20 @@ if (addMovieForm !== null) {
     updateMoviePages();
     addMovieForm.reset();
 
-    // Show the success message at the bottom of the form using textContent.
-    formMessage.textContent = `\"${title}\" was added to your movie collection!`;
+    formMessage.textContent = `"${title}" was added to your movie collection!`;
     formMessage.classList.add("success");
   });
 
-  // Clear the previous message when the user starts entering another movie.
   addMovieForm.addEventListener("input", function () {
     formMessage.textContent = "";
     formMessage.classList.remove("success");
   });
 }
 
-// watch, favorite, remove and details actions for all movie cards
+
+//  MOVIE CARD BUTTONS AND DETAILS
+
+
 const movieGrids = document.querySelectorAll(".movie-grid");
 const detailsDialog = document.getElementById("details-dialog");
 const modalImage = document.getElementById("modal-image");
@@ -259,12 +694,33 @@ const modalMeta = document.getElementById("modal-meta");
 const modalPlot = document.getElementById("modal-plot");
 const removeDialog = document.getElementById("remove-dialog");
 
+function showMovieDetails(targetId) {
+  const selectedMovie = findMovieById(targetId);
+
+  if (selectedMovie === undefined || selectedMovie === null) {
+    return;
+  }
+
+  modalImage.src = selectedMovie.picture || "";
+  modalImage.alt = selectedMovie.title + " poster";
+  modalTitle.textContent = selectedMovie.title;
+  modalMeta.textContent = `${selectedMovie.genre} | ${selectedMovie.year} | ★ ${Number(selectedMovie.rating).toFixed(1)}/10`;
+  modalPlot.textContent = selectedMovie.plot || "No plot summary has been added yet.";
+  detailsDialog.showModal();
+}
+
 for (let i = 0; i < movieGrids.length; i++) {
   movieGrids[i].addEventListener("click", function (event) {
     const clickedButton = event.target.closest("button");
 
     if (clickedButton !== null && clickedButton.classList.contains("watch-button")) {
-      toggleWatch(clickedButton.getAttribute("data-id"));
+      const targetId = clickedButton.getAttribute("data-id");
+
+      if (clickedButton.classList.contains("add-to-list-button")) {
+        addMovieToCollection(targetId);
+      } else {
+        toggleWatch(targetId);
+      }
     } else if (clickedButton !== null && clickedButton.classList.contains("favorite-button")) {
       toggleFavorite(clickedButton.getAttribute("data-id"));
     } else if (clickedButton !== null && clickedButton.classList.contains("remove-button")) {
@@ -272,28 +728,14 @@ for (let i = 0; i < movieGrids.length; i++) {
       removeDialog.showModal();
     } else if (clickedButton === null) {
       const movieCard = event.target.closest(".poster-card");
-      if (movieCard !== null) showMovieDetails(movieCard.getAttribute("data-movie-id"));
+
+      if (movieCard !== null) {
+        showMovieDetails(movieCard.getAttribute("data-movie-id"));
+      }
     }
   });
 }
 
-// show the selected movie information in a dialog
-function showMovieDetails(targetId) {
-  let selectedMovie = movies.find(function (movie) {
-    return movie.id == targetId;
-  });
-
-  if (selectedMovie == null) return;
-
-  modalImage.src = selectedMovie.picture || "";
-  modalImage.alt = selectedMovie.title + " poster";
-  modalTitle.textContent = selectedMovie.title;
-  modalMeta.textContent = `${selectedMovie.genre} | ${selectedMovie.year} | ★ ${selectedMovie.rating}/10`;
-  modalPlot.textContent = selectedMovie.plot || "No plot summary has been added yet.";
-  detailsDialog.showModal();
-}
-
-// close movie details dialog
 const closeDetailsBtn = document.querySelector("[data-action='close-details']");
 if (closeDetailsBtn !== null) {
   closeDetailsBtn.addEventListener("click", function () {
@@ -301,7 +743,6 @@ if (closeDetailsBtn !== null) {
   });
 }
 
-// close the message dialog
 const closeMessageBtn = document.querySelector("[data-action='close-message']");
 if (closeMessageBtn !== null) {
   closeMessageBtn.addEventListener("click", function () {
@@ -309,13 +750,15 @@ if (closeMessageBtn !== null) {
   });
 }
 
-// confirm or cancel removing a movie
 const confirmRemoveBtn = document.getElementById("confirm-remove");
 const cancelRemoveBtn = document.getElementById("cancel-remove");
 
 if (confirmRemoveBtn !== null) {
   confirmRemoveBtn.addEventListener("click", function () {
-    if (movieToRemove !== null) removeMovie(movieToRemove);
+    if (movieToRemove !== null) {
+      removeMovie(movieToRemove);
+    }
+
     movieToRemove = null;
     removeDialog.close();
     showMessage("The movie was removed from your collection.");
@@ -329,120 +772,48 @@ if (cancelRemoveBtn !== null) {
   });
 }
 
-// toggle watched status
-function toggleWatch(targetId) {
-  for (let i = 0; i < movies.length; i++) {
-    if (movies[i].id == targetId) {
-      movies[i].isWatched = !movies[i].isWatched;
-    }
-  }
-  updateMoviePages();
-}
 
-// toggle favorite status
-function toggleFavorite(targetId) {
-  for (let i = 0; i < movies.length; i++) {
-    if (movies[i].id == targetId) {
-      movies[i].isFavorite = !movies[i].isFavorite;
-    }
-  }
-  updateMoviePages();
-}
+//  EXPLORE SEARCH, FILTERS, AND QUICK SEARCH
 
-// remove a movie from the array
-function removeMovie(targetId) {
-  for (let i = 0; i < movies.length; i++) {
-    if (movies[i].id == targetId) {
-      movies.splice(i, 1);
-      break;
-    }
-  }
-  updateMoviePages();
-}
 
-// search the collection of movies for a title
-function searchMovies(movies, searchTitle) {
-  let moviesWeFound = [];
-  for (let i = 0; i < movies.length; i = i + 1) {
-    if (movies[i].title.toLowerCase().includes(searchTitle.toLowerCase())) {
-      moviesWeFound.push(movies[i]);
-    }
-  }
-  return moviesWeFound;
-}
-
-// filter movies by watched status or favorites
-function filterMovies(movies, filterType) {
-  let filteredMovies = [];
-  for (let i = 0; i < movies.length; i++) {
-    if (filterType == "all") {
-      filteredMovies.push(movies[i]);
-    } else if (filterType == "to-watch" && !movies[i].isWatched) {
-      filteredMovies.push(movies[i]);
-    } else if (filterType == "watched" && movies[i].isWatched) {
-      filteredMovies.push(movies[i]);
-    } else if (filterType == "favorites" && movies[i].isFavorite) {
-      filteredMovies.push(movies[i]);
-    }
-  }
-  return filteredMovies;
-}
-
-// update all movie pages and statistics
-function updateMoviePages() {
-  let favoriteMovies = filterMovies(movies, "favorites");
-  let exploreMovies = filterMovies(movies, currentFilter);
-
-  if (searchTitle !== "") exploreMovies = searchMovies(exploreMovies, searchTitle);
-
-  displayCards(movies, "list-grid");
-  displayCards(movies, "my-list-grid");
-  displayCards(favoriteMovies, "favorites-grid");
-  displayCards(exploreMovies, "explore-grid");
-  displayStats(movies);
-}
-
-// search form on the Explore page
 const exploreSearchForm = document.getElementById("explore-search-form");
 const exploreSearchInput = document.getElementById("explore-search-input");
+
 if (exploreSearchForm !== null) {
   exploreSearchForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    searchTitle = exploreSearchInput.value.trim();
-    updateMoviePages();
+    searchMoviesFromAPI(exploreSearchInput.value);
   });
 }
 
-if (exploreSearchInput !== null) {
-  exploreSearchInput.addEventListener("input", function () {
-    searchTitle = exploreSearchInput.value.trim();
-    updateMoviePages();
-  });
-}
-
-// filter buttons on the Explore page
-const filterBtns = document.querySelectorAll(".filter-tab");
-for (let i = 0; i < filterBtns.length; i++) {
-  filterBtns[i].addEventListener("click", function (event) {
+const filterButtons = document.querySelectorAll(".filter-tab");
+for (let i = 0; i < filterButtons.length; i++) {
+  filterButtons[i].addEventListener("click", function (event) {
+    latestSearchRequest++;
     currentFilter = event.currentTarget.getAttribute("data-filter");
-    for (let j = 0; j < filterBtns.length; j++) {
-      filterBtns[j].classList.remove("active");
-    }
-    event.currentTarget.classList.add("active");
+    updateFilterButtons();
     updateMoviePages();
   });
 }
 
-// quick search in the top bar
+// Press Enter in the top search field to search TMDB too.
 const quickSearchInput = document.getElementById("quick-search-input");
 if (quickSearchInput !== null) {
-  quickSearchInput.addEventListener("input", function () {
-    const quickResults = searchMovies(movies, quickSearchInput.value.trim());
-    displayCards(quickResults, "list-grid");
-    showView("dashboard");
+  quickSearchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const searchText = quickSearchInput.value.trim();
+      exploreSearchInput.value = searchText;
+      showView("explore");
+      searchMoviesFromAPI(searchText);
+    }
   });
 }
 
-// show the dashboard and display the movies when the website opens
+
+//  START THE APPLICATION
+
+
 showView("dashboard");
 updateMoviePages();
+fetchPopularMovies();
